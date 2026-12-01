@@ -1,43 +1,53 @@
 package com.example;
 
-import com.vaadin.data.Binder;
-import com.vaadin.server.VaadinRequest;
-import com.vaadin.spring.annotation.SpringUI;
-import com.vaadin.ui.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.Binder;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
 
-import java.util.List;
+/**
+ * Created by IntelliJ IDEA.
+ * Project : spring-boot-vaadin
+ * User: hendisantika
+ * Email: hendisantika@gmail.com
+ * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
+ * Date: 01/12/26
+ * Time: 16.03
+ */
+@Route("")
+@PageTitle("Customers")
+public class VaadinUI extends VerticalLayout {
 
-@SpringUI
-public class VaadinUI extends UI {
+    private final CustomerService service;
 
-    @Autowired
-    private CustomerService service;
+    private final Binder<Customer> binder = new Binder<>(Customer.class);
+
+    private final Grid<Customer> grid = new Grid<>(Customer.class, false);
+    private final TextField firstName = new TextField("First name");
+    private final TextField lastName = new TextField("Last name");
+    private final Button save = new Button("Save", e -> saveCustomer());
 
     private Customer customer;
 
-    private Binder<Customer> binder = new Binder<>(Customer.class);
+    public VaadinUI(CustomerService service) {
+        this.service = service;
 
-    private Grid<Customer> grid = new Grid(Customer.class);
-    private TextField firstName = new TextField("First name");
-    private TextField lastName = new TextField("Last name");
-    private Button save = new Button("Save", e -> saveCustomer());
-
-    @Override
-    protected void init(VaadinRequest request) {
-        updateGrid();
-        grid.setColumns("firstName", "lastName");
-        grid.addSelectionListener(e -> updateForm());
+        grid.addColumn(Customer::getFirstName).setHeader("First name");
+        grid.addColumn(Customer::getLastName).setHeader("Last name");
+        grid.asSingleSelect().addValueChangeListener(e -> updateForm());
 
         binder.bindInstanceFields(this);
 
-        VerticalLayout layout = new VerticalLayout(grid, firstName, lastName, save);
-        setContent(layout);
+        add(grid, firstName, lastName, save);
+        updateGrid();
     }
 
     private void updateGrid() {
-        List<Customer> customers = service.findAll();
-        grid.setItems(customers);
+        grid.setItems(service.findAll());
         setFormVisible(false);
     }
 
