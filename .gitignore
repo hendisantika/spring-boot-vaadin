@@ -1,4 +1,13 @@
-.mvn/
 target/
 .idea
-demo.iml
+*.iml
+.DS_Store
+src/main/frontend/generated/
+src/main/bundles/
+vite.generated.ts
+vite.config.ts
+package.json
+package-lock.json
+types.d.ts
+tsconfig.json
+node_modules/
